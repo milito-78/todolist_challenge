@@ -5,12 +5,12 @@ import (
 )
 
 type Handler struct {
-	//TODO handler object should be placed in here
+	TodoItemHandler *TodoItemHandler
 }
 
 func NewHandler(app *deps.App) *Handler {
 	return &Handler{
 		//Handlers
-
+		TodoItemHandler: NewTodoItemHandler(app.TodoItemService),
 	}
 }

@@ -15,8 +15,8 @@ type TodoItemList struct {
 
 type TodoItemFilter struct {
 	Description string
-	DueDateFrom string
-	DueDateAt   string
+	DueDateFrom time.Time
+	DueDateTo   time.Time
 	Page        uint64
 	PerPage     uint64
 }

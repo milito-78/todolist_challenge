@@ -33,6 +33,12 @@ func (s *TodoItemsService) Delete(ctx context.Context, ID string) error {
 }
 
 func (s *TodoItemsService) Paginate(ctx context.Context, filter domains.TodoItemFilter) (*domains.TodoItemList, error) {
+	if filter.PerPage == 0 {
+		filter.PerPage = 15
+	}
+	if filter.Page == 0 {
+		filter.Page = 1
+	}
 	return s.repo.Paginate(ctx, filter)
 }
 

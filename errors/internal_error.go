@@ -2,7 +2,9 @@ package errors
 
 import (
 	"errors"
+	"fmt"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/milito-78/todolist_challenge/pkg"
 )
 
@@ -38,6 +40,21 @@ func NewDataNotFoundError() error {
 		ErrorDataNotFound,
 		nil,
 	)
+
+	return err
+}
+
+func NewBindingRequestError(validationError validator.ValidationErrors) error {
+	err := pkg.NewError(
+		"Validation Error",
+		pkg.ErrorTypeValidation,
+		validationError,
+		nil,
+	)
+
+	for _, field := range validationError {
+		err.AddMetadata(field.Field(), fmt.Sprintf("failed on '%s' tag", field.Tag()))
+	}
 
 	return err
 }

@@ -114,14 +114,13 @@ func (t *TodoItemRepository) Paginate(ctx context.Context, filter domains.TodoIt
 			HasMore: false,
 		},
 	}
-
 	rows, err = squirrel.
 		Select("id", "description", "due_date").
 		From(t.table).
-		PlaceholderFormat(squirrel.Question).
-		Where("(? = '' or description LIKE ?)", filter.Description, "%"+filter.Description+"%").
-		Where("((? = '' or due_date >= ?) and (? = '' or due_date <= ?))",
-			filter.DueDateFrom, filter.DueDateFrom, filter.DueDateAt, filter.DueDateAt).
+		PlaceholderFormat(squirrel.Dollar).
+		Where("($1 = '' or description LIKE $2)", filter.Description, "%"+filter.Description+"%").
+		Where("($3  or due_date >= $4) ", filter.DueDateFrom.IsZero(), filter.DueDateFrom).
+		Where("($5  or due_date <= $6) ", filter.DueDateTo.IsZero(), filter.DueDateTo).
 		Limit(filter.PerPage + 1).
 		Offset((filter.Page - 1) * filter.PerPage).
 		RunWith(t.db).
@@ -143,8 +142,10 @@ func (t *TodoItemRepository) Paginate(ctx context.Context, filter domains.TodoIt
 		paginate.Data = append(paginate.Data, &item)
 	}
 
-	paginate.Data = paginate.Data[:len(paginate.Data)-1]
-	paginate.HasMore = true
+	if len(paginate.Data)-int(filter.PerPage) > 0 {
+		paginate.Data = paginate.Data[:len(paginate.Data)-1]
+		paginate.HasMore = true
+	}
 
 	return paginate, nil
 }
