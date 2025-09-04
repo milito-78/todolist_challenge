@@ -9,11 +9,11 @@ type TodoItemFilterRequest struct {
 }
 
 type TodoCreateRequest struct {
-	Description string     `json:"description" validate:"required"`
-	DueDate     CustomTime `json:"due_date" validate:"required"`
+	Description string     `json:"description" validate:"required" example:"Complete project documentation"`
+	DueDate     CustomTime `json:"due_date" validate:"required" example:"2024-12-31 23:59:59"`
 }
 
 type TodoUpdateRequest struct {
-	Description string     `json:"description" validate:"required"`
-	DueDate     CustomTime `json:"due_date" validate:"required"`
+	Description string     `json:"description" validate:"required" example:"Updated task description"`
+	DueDate     CustomTime `json:"due_date" validate:"required" example:"2024-12-31 23:59:59"`
 }

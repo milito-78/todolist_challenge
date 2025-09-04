@@ -1,3 +1,19 @@
+// @title Todo List API
+// @version 1.0
+// @description This is a Todo List API server built with Go and Echo framework.
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8080
+// @BasePath /
+
+// @schemes http https
 package main
 
 import (
@@ -5,6 +21,7 @@ import (
 
 	"github.com/milito-78/todolist_challenge/cmd/migration"
 	"github.com/milito-78/todolist_challenge/cmd/server"
+	_ "github.com/milito-78/todolist_challenge/docs"
 	"github.com/milito-78/todolist_challenge/pkg"
 	"github.com/spf13/cobra"
 )

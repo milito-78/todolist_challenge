@@ -16,6 +16,7 @@ import (
 	"github.com/labstack/gommon/log"
 	"github.com/milito-78/todolist_challenge/api/handlers"
 	"github.com/milito-78/todolist_challenge/configs"
+	_ "github.com/milito-78/todolist_challenge/docs"
 	"github.com/milito-78/todolist_challenge/pkg"
 	"github.com/prometheus/client_golang/prometheus"
 )

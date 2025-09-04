@@ -1,0 +1,294 @@
+basePath: /
+definitions:
+  requests.TodoCreateRequest:
+    properties:
+      description:
+        example: Complete project documentation
+        type: string
+      due_date:
+        example: "2024-12-31 23:59:59"
+        type: string
+    required:
+    - description
+    - due_date
+    type: object
+  requests.TodoUpdateRequest:
+    properties:
+      description:
+        example: Updated task description
+        type: string
+      due_date:
+        example: "2024-12-31 23:59:59"
+        type: string
+    required:
+    - description
+    - due_date
+    type: object
+  resources.ErrorResponse:
+    properties:
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  resources.TodoItemPaginateResponse:
+    properties:
+      count:
+        type: integer
+      data:
+        items:
+          $ref: '#/definitions/resources.TodoItemResource'
+        type: array
+      is_simple_paginate:
+        type: boolean
+      message:
+        type: string
+      next_page:
+        type: boolean
+      page:
+        type: integer
+      per_page:
+        type: integer
+      prev_page:
+        type: boolean
+      success:
+        type: boolean
+    type: object
+  resources.TodoItemResource:
+    properties:
+      description:
+        type: string
+      due_date:
+        type: string
+      id:
+        type: string
+    type: object
+  resources.TodoItemResponse:
+    properties:
+      data:
+        $ref: '#/definitions/resources.TodoItemResource'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  resources.ValidationErrorResponse:
+    properties:
+      bags:
+        additionalProperties:
+          items: {}
+          type: array
+        type: object
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a Todo List API server built with Go and Echo framework.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Todo List API
+  version: "1.0"
+paths:
+  /todo:
+    get:
+      consumes:
+      - application/json
+      description: Get a paginated list of todo items with optional filters
+      parameters:
+      - description: Filter by description
+        in: query
+        name: description
+        type: string
+      - description: 'Filter by due date from (format: 2006-01-02 15:04:05)'
+        in: query
+        name: due_date_from
+        type: string
+      - description: 'Filter by due date to (format: 2006-01-02 15:04:05)'
+        in: query
+        name: due_date_to
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 15
+        description: Items per page
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resources.TodoItemPaginateResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+      summary: List todo items with pagination and filtering
+      tags:
+      - todo-items
+    post:
+      consumes:
+      - application/json
+      description: Create a new todo item with description and due date
+      parameters:
+      - description: Todo item data
+        in: body
+        name: todo
+        required: true
+        schema:
+          $ref: '#/definitions/requests.TodoCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Todo item created successfully
+          schema:
+            $ref: '#/definitions/resources.TodoItemResponse'
+        "400":
+          description: Bad request - invalid JSON
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "422":
+          description: Validation failed
+          schema:
+            $ref: '#/definitions/resources.ValidationErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+      summary: Create a new todo item
+      tags:
+      - todo-items
+  /todo/{uuid}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a todo item by its UUID
+      parameters:
+      - description: Todo item UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+      summary: Delete a todo item
+      tags:
+      - todo-items
+    get:
+      consumes:
+      - application/json
+      description: Get a single todo item by its UUID
+      parameters:
+      - description: Todo item UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resources.TodoItemResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+      summary: Get a todo item by UUID
+      tags:
+      - todo-items
+    put:
+      consumes:
+      - application/json
+      description: Update a todo item by its UUID with new description and due date
+      parameters:
+      - description: Todo item UUID
+        in: path
+        name: uuid
+        required: true
+        type: string
+      - description: Updated todo item data
+        in: body
+        name: todo
+        required: true
+        schema:
+          $ref: '#/definitions/requests.TodoUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/resources.ValidationErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/resources.ErrorResponse'
+      summary: Update an existing todo item
+      tags:
+      - todo-items
+schemes:
+- http
+- https
+swagger: "2.0"
