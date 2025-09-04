@@ -2,7 +2,7 @@ BINARY=bin/
 DOCKER_ENV=.env.docker
 UP_FLAGS?=
 DOWN_FLAGS?=
-.PHONY: init tidy vendor
+.PHONY: init tidy vendor docker_build docker_up_background
 
 init: tidy vendor
 	@if [ -f .env ]; then \
@@ -73,3 +73,6 @@ postgres_up:
 
 postgres-down:
 	docker compose -f docker-compose-postgres.yml down
+
+#requested commands
+run: init docker_build docker_up_background
