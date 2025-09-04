@@ -2,7 +2,11 @@ BINARY=bin/
 DOCKER_ENV=.env.docker
 UP_FLAGS?=
 DOWN_FLAGS?=
-.PHONY: init tidy vendor docker_build docker_up_background
+SED_INPLACE ?= -i
+ifeq ($(shell uname),Darwin)
+	SED_INPLACE = -i ''
+endif
+.PHONY: init tidy vendor docker_build docker_up_background postgres_up
 
 init: tidy vendor
 	@if [ -f .env ]; then \
@@ -74,5 +78,37 @@ postgres_up:
 postgres-down:
 	docker compose -f docker-compose-postgres.yml down
 
+# Test commands
+test_unit:
+	go test ./services/... ./repositories/mocks/...
+
+test_integration:
+	go test ./tests/integration/... -v
+
+test_repository:
+	go test ./repositories/... -v
+
+# Database setup for testing
+test_db_setup:
+	docker run --name todotest-postgres -e POSTGRES_PASSWORD=password -e POSTGRES_DB=todotest -p 5433:5433 -d postgres:latest || true
+
+test_db_teardown:
+	docker stop todotest-postgres || true
+	docker rm todotest-postgres || true
+
 #requested commands
+test: tidy vendor
+	@if [ -f .env.test ]; then \
+		echo ".env.test file exists"; \
+	else \
+		cp .env.example .env.test; \
+		sed $(SED_INPLACE) 's/^DB_HOST=.*/DB_HOST=localhost/' .env.test; \
+		sed $(SED_INPLACE) 's/^DB_PORT=.*/DB_PORT=5433/' .env.test; \
+		sed $(SED_INPLACE) 's/^DB_DATABASE=.*/DB_DATABASE=todotest/' .env.test; \
+		echo ".env.test file created from .env.example and customized"; \
+	fi
+	$(MAKE) test_db_setup
+	go test ./...
+	$(MAKE) test_db_teardown
+
 run: init docker_build docker_up_background

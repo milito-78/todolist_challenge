@@ -12,7 +12,7 @@ import (
 )
 
 // RunMigrations runs all pending migrations
-func RunMigrations(db *sql.DB, logger *slog.Logger) error {
+func RunMigrations(db *sql.DB, logger *slog.Logger, path string) error {
 	driver, err := postgres.WithInstance(db, &postgres.Config{})
 	if err != nil {
 		logger.Error("Error creating migration driver", "err", err)
@@ -20,7 +20,7 @@ func RunMigrations(db *sql.DB, logger *slog.Logger) error {
 	}
 
 	m, err := migrate.NewWithDatabaseInstance(
-		"file://migrations",
+		"file://"+path,
 		"postgres",
 		driver,
 	)
@@ -39,7 +39,7 @@ func RunMigrations(db *sql.DB, logger *slog.Logger) error {
 }
 
 // RollbackMigrations rolls back the last migration
-func RollbackMigrations(db *sql.DB, logger *slog.Logger) error {
+func RollbackMigrations(db *sql.DB, logger *slog.Logger, path string) error {
 	driver, err := postgres.WithInstance(db, &postgres.Config{})
 	if err != nil {
 		logger.Error("Error creating migration driver", "err", err)
@@ -47,7 +47,7 @@ func RollbackMigrations(db *sql.DB, logger *slog.Logger) error {
 	}
 
 	m, err := migrate.NewWithDatabaseInstance(
-		"file://migrations",
+		"file://"+path,
 		"postgres",
 		driver,
 	)

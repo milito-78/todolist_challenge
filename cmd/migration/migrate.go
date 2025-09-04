@@ -57,7 +57,7 @@ Example:
 		// Run migrations
 		if migrateUp {
 			logger.Info("Running migrations up...")
-			if err := RunMigrations(db, logger); err != nil {
+			if err := RunMigrations(db, logger, "migrations"); err != nil {
 				logger.Error("Error running migrations up", "err", err)
 				return
 			}
@@ -66,7 +66,7 @@ Example:
 
 		if migrateDown {
 			logger.Info("Running migrations down...")
-			if err := RollbackMigrations(db, logger); err != nil {
+			if err := RollbackMigrations(db, logger, "migrations"); err != nil {
 				logger.Error("Error running migrations down", "err", err)
 				return
 			}

@@ -16,3 +16,4 @@
 .env.prod
 .env.stage
 .env.docker
+.env.test
